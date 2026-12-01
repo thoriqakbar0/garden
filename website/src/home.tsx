@@ -141,7 +141,13 @@ export function Home() {
               </div>
 
               <dl className="m-0 mt-12 flex flex-wrap gap-x-8 gap-y-5 max-[48rem]:mt-6 max-[48rem]:gap-x-6 max-[48rem]:gap-y-4 max-[31rem]:grid max-[31rem]:grid-cols-2" aria-label="Garden technical baseline">
-                <div className="grid gap-0.5"><dt className="text-xs font-semibold uppercase leading-[1.4] tracking-[0.08em] text-ink-soft">Eve baseline</dt><dd className="m-0 font-mono text-sm font-bold text-ink">eve@0.27.6</dd></div>
+                <div className="grid gap-0.5">
+                  <dt className="text-xs font-semibold uppercase leading-[1.4]
+                    tracking-[0.08em] text-ink-soft">
+                    Eve baseline
+                  </dt>
+                  <dd className="m-0 font-mono text-sm font-bold text-ink">eve@1.6.0</dd>
+                </div>
                 <div className="grid gap-0.5"><dt className="text-xs font-semibold uppercase leading-[1.4] tracking-[0.08em] text-ink-soft">Wire protocol</dt><dd className="m-0 font-mono text-sm font-bold text-ink">v19</dd></div>
                 <div className="grid gap-0.5"><dt className="text-xs font-semibold uppercase leading-[1.4] tracking-[0.08em] text-ink-soft">Build</dt><dd className="m-0 font-mono text-sm font-bold text-ink">Go 1.25+</dd></div>
                 <div className="grid gap-0.5"><dt className="text-xs font-semibold uppercase leading-[1.4] tracking-[0.08em] text-ink-soft">License</dt><dd className="m-0 font-mono text-sm font-bold text-ink">Apache-2.0</dd></div>
@@ -187,7 +193,13 @@ export function Home() {
               <article className="mode relative min-h-[30rem] rounded-[var(--radius-lg)] bg-forest p-[clamp(1.6rem,3vw,2.6rem)] text-paper-bright shadow-[0_1.5rem_4rem_oklch(0.22_0.07_148/0.2)] max-[48rem]:min-h-0">
                 <h3 className="mb-5 max-w-[13ch] font-display text-[clamp(2rem,3.2vw,3rem)] leading-[1.05] tracking-[-0.035em] text-balance">Run Eve on your own infrastructure.</h3>
                 <div className="mode-topline mb-4 flex justify-between gap-4">
-                  <span className="font-mono text-xs font-semibold uppercase leading-[1.4] tracking-[0.08em] text-[oklch(0.94_0.025_112/0.8)]">Eve by Vercel</span><code className="font-mono text-xs text-[oklch(0.94_0.025_112/0.8)]">eve@0.27.6</code>
+                  <span className="font-mono text-xs font-semibold uppercase leading-[1.4]
+                    tracking-[0.08em] text-[oklch(0.94_0.025_112/0.8)]">
+                    Eve by Vercel
+                  </span>
+                  <code className="font-mono text-xs text-[oklch(0.94_0.025_112/0.8)]">
+                    eve@1.6.0
+                  </code>
                 </div>
                 <p className="m-0 max-w-[34rem] text-[oklch(0.94_0.025_112/0.84)] text-pretty">
                   Use your pinned project-local Eve package for the complete authored

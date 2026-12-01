@@ -17,7 +17,7 @@ hardening contract.
 
 | Area | Canonical implementation | Remaining gap |
 | --- | --- | --- |
-| Official Eve execution | Project-local pinned `eve@0.27.6` process host | Production-mode command and deployment lifecycle are not wrapped by Garden |
+| Official Eve execution | Project-local pinned `eve@1.6.0` process host | Production-mode command and deployment lifecycle are not wrapped by Garden |
 | Project discovery | Static Eve-shaped discovery with an explicit native execution subset | Broader authored-module execution |
 | Agent execution | OpenAI-compatible native-tool loop and sandboxed Codex CLI turns | Arbitrary TypeScript and additional tool executors |
 | HTTP sessions | Eve protocol-v19 create, continue, live NDJSON, resume, and cancellation | Live differential proof against every supported upstream fixture |

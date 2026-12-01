@@ -6,7 +6,7 @@ open-source SDKs and wanted to explore a local, user-owned runtime around them.
 
 ## Eve
 
-Garden interoperates with and can supervise the project-local `eve@0.27.6`
+Garden interoperates with and can supervise the project-local `eve@1.6.0`
 runtime. Eve is distributed under the Apache License 2.0.
 
 > eve

@@ -1,6 +1,6 @@
 # Eve compatibility
 
-Garden pins [Eve `0.27.6`](UPSTREAM.md) and provides two deliberately different
+Garden pins [Eve `1.6.0`](UPSTREAM.md) and provides two deliberately different
 execution modes. This table separates **delegation** from **proof**: official
 mode runs the pinned Eve process and therefore owns authored Eve semantics, but
 Garden does not claim that every upstream feature has an independent Garden
@@ -16,10 +16,11 @@ Status terms:
 - **Outside command surface** — available from Eve's own CLI or packages, but
   not exposed by `garden serve --runtime eve`.
 
-## Reverse-engineered baseline
+## Native compatibility baseline
 
-The matrix was derived from the exact pinned source at
-`vercel/eve@05f348023d4268c974c225c1189a283ace20b742`, not from the latest docs.
+The native compatibility audit used Eve `0.27.6` at
+`vercel/eve@05f348023d4268c974c225c1189a283ace20b742`. The current
+official fixture exercises a vertical slice on Eve `1.6.0`.
 The audit covered:
 
 - the compiler/discovery grammar in `packages/eve/src/discover/` and
@@ -57,13 +58,13 @@ merely discovered, or absent.
 | MCP and OpenAPI connections, authorization, token brokering | Delegated | Process-level delegation only | Discovery only |
 | Local, nested, remote, and dynamic subagents | Delegated | Process-level delegation only | Discovery only |
 | TypeScript and Markdown schedules | Delegated | Process-level delegation only | Partial metadata discovery and session dispatch; authored handler is not run |
-| Default Eve HTTP channel | Delegated | Shared contract targets exist; live parity fixture proves create/stream/wait | Supported text-message subset |
+| Default Eve HTTP channel | Delegated | Live v27 fixture proves create, stream, and turn completion | Supported text-message subset |
 | Custom HTTP/WebSocket and Slack, Discord, Teams, Telegram, Twilio, GitHub, Linear, Chat SDK channels | Delegated when authored | Not independently covered by Garden | Discovery only |
-| Create and continue session | Delegated | Shared black-box contract plus parity fixture | Supported |
-| Live protocol-v19 NDJSON and incremental flush | Delegated | Shared black-box contract targets | Supported |
-| Absolute and negative cursor replay | Delegated | Shared black-box contract targets | Supported |
-| Continuation-token ownership | Delegated | Shared black-box contract targets | Supported |
-| Turn cancellation | Delegated | Separate official cancellation target exists but is environment-gated | Supported and race-tested |
+| Create and continue session | Delegated | Native and historical v19 contract; v27 fixture proves create | Supported |
+| Live NDJSON | Delegated, protocol v27 | Live fixture checks the official v27 stream; native v19 tests cover incremental flush | Supported, protocol v19 |
+| Absolute and negative cursor replay | Delegated | Native and historical v19 contract | Supported |
+| Continuation-token ownership | Delegated | Native and historical v19 contract | Supported |
+| Turn cancellation | Delegated | Historical v19 official target is environment-gated | Supported and race-tested |
 | Attachments, client context, input responses, per-turn output schema | Delegated | Not independently covered by Garden | Unsupported; native request accepts text only |
 | Durable workflow checkpoints and crash recovery | Delegated to Eve Workflow runtime | Upstream ownership only | Partial local fsync JSONL, repair, settlement, and restart history |
 | Resume final model step after a crash following a durable tool result | Delegated | Not independently covered by Garden | Unsupported; native mode settles the interrupted turn without repeating it |
@@ -76,10 +77,11 @@ merely discovered, or absent.
 | Next/Nuxt/SvelteKit integration, `eve build`, `eve start`, deploy, setup, and dev TUI | Outside Garden command surface | Garden intentionally invokes only `eve dev --no-ui` | Garden supplies its own init/info/run/serve CLI |
 | Authored route/channel authentication | Delegated | Garden does not wrap official routes | Native bearer protection only |
 
-## Protocol-v19 event surface
+## HTTP stream versions
 
-Official mode exposes the full Eve event union from the pinned runtime. Native
-mode currently emits this tested public subset:
+Official mode exposes Eve 1.6.0’s protocol-v27 event stream. For example, it
+reports tool results with `call.settled` and turn completion with `turn.settled`.
+Native mode uses protocol v19 and emits this tested public subset:
 
 `session.started`, `turn.started`, `message.received`, `step.started`,
 `message.appended`, `message.completed`, `step.completed`, `turn.completed`,
@@ -94,7 +96,7 @@ those events should use official mode.
 ## What “official parity” means
 
 `garden serve --runtime eve` validates and supervises the exact project-local
-`eve@0.27.6` binary. Eve owns compilation, runtime behavior, persistence,
+`eve@1.6.0` binary. Eve owns compilation, runtime behavior, persistence,
 sandboxes, tools, channels, hooks, connections, schedules, and subagents. Garden
 does not translate those features, because translation would create a second
 semantics source.
@@ -103,7 +105,7 @@ The checked-in [`examples/eve-parity`](examples/eve-parity) acceptance fixture
 proves a credential-free vertical slice: Garden launches official Eve, Eve
 compiles authored TypeScript, a deterministic authored model requests a
 sandboxed Bash command and an authored TypeScript tool, both results return to
-the model, and the stream reaches `session.waiting` with the final answer.
+the model, and the v27 stream reaches a completed `turn.settled` with the final answer.
 Run it with `make test-official`.
 
 Features marked “process-level delegation only” remain capabilities of the

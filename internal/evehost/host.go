@@ -17,7 +17,7 @@ import (
 )
 
 const (
-	pinnedEveVersion = "0.27.6"
+	pinnedEveVersion = "1.6.0"
 	maxPackageBytes  = 1 << 20
 	shutdownGrace    = 5 * time.Second
 )

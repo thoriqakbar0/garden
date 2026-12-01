@@ -1,11 +1,8 @@
 package main
 
 import (
-	"bufio"
 	"bytes"
-	"context"
 	"encoding/json"
-	"fmt"
 	"net"
 	"net/http"
 	"os"
@@ -14,6 +11,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/thoriqakbar0/garden/internal/contracttest"
 )
 
 func TestGardenBinaryHostsOfficialEveEndToEnd(t *testing.T) {
@@ -73,82 +72,7 @@ func TestGardenBinaryHostsOfficialEveEndToEnd(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	streamContext, cancelStream := context.WithTimeout(context.Background(), 20*time.Second)
-	defer cancelStream()
-	streamRequest, err := http.NewRequestWithContext(
-		streamContext,
-		http.MethodGet,
-		fmt.Sprintf("%s/eve/v1/session/%s/stream?startIndex=0", baseURL, created.SessionID),
-		nil,
-	)
-	if err != nil {
-		t.Fatal(err)
-	}
-	stream, err := http.DefaultClient.Do(streamRequest)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer stream.Body.Close()
-	foundBash := false
-	foundTypeScript := false
-	foundFinal := false
-	scanner := bufio.NewScanner(stream.Body)
-	scanner.Buffer(make([]byte, 64*1024), 1<<20)
-	for scanner.Scan() {
-		if len(bytes.TrimSpace(scanner.Bytes())) == 0 {
-			continue
-		}
-		var event struct {
-			Data json.RawMessage `json:"data"`
-			Type string          `json:"type"`
-		}
-		if err := json.Unmarshal(scanner.Bytes(), &event); err != nil {
-			t.Fatal(err)
-		}
-		if event.Type == "step.failed" || event.Type == "turn.failed" || event.Type == "session.failed" {
-			t.Fatalf("official Eve emitted %s: %s", event.Type, event.Data)
-		}
-		if event.Type == "action.result" {
-			var data struct {
-				Result struct {
-					Output struct {
-						ExitCode int    `json:"exitCode"`
-						Marker   string `json:"marker"`
-						Stdout   string `json:"stdout"`
-						Value    string `json:"value"`
-					} `json:"output"`
-					ToolName string `json:"toolName"`
-				} `json:"result"`
-			}
-			if err := json.Unmarshal(event.Data, &data); err != nil {
-				t.Fatal(err)
-			}
-			foundBash = foundBash || data.Result.ToolName == "bash" &&
-				data.Result.Output.ExitCode == 0 && data.Result.Output.Stdout == "sandbox-terminal-1to1"
-			foundTypeScript = foundTypeScript || data.Result.ToolName == "typescript_echo" &&
-				data.Result.Output.Marker == "authored-typescript" &&
-				data.Result.Output.Value == "GARDEN-1TO1:sandbox-terminal-1to1"
-		}
-		if event.Type == "message.completed" {
-			var data struct {
-				Message string `json:"message"`
-			}
-			if err := json.Unmarshal(event.Data, &data); err != nil {
-				t.Fatal(err)
-			}
-			foundFinal = data.Message == "bash=sandbox-terminal-1to1; authored=authored-typescript; value=GARDEN-1TO1:sandbox-terminal-1to1"
-		}
-		if event.Type == "session.waiting" {
-			if !foundBash || !foundTypeScript || !foundFinal {
-				t.Fatalf("official evidence: bash=%t TypeScript=%t final=%t", foundBash, foundTypeScript, foundFinal)
-			}
-			return
-		}
-	}
-	if err := scanner.Err(); err != nil {
-		t.Fatal(err)
-	}
-	t.Fatalf("official stream ended before session.waiting: bash=%t TypeScript=%t final=%t", foundBash, foundTypeScript, foundFinal)
+	contracttest.AssertOfficialParityStream(t, baseURL, created.SessionID)
 }
 
 func availableCLIAddress(t *testing.T) string {

@@ -1,7 +1,7 @@
 # Official Eve parity fixture
 
 This credential-free fixture proves that Garden can supervise the pinned official
-`eve@0.27.6` runtime while Eve itself compiles authored TypeScript, runs a
+`eve@1.6.0` runtime while Eve itself compiles authored TypeScript, runs a
 sandboxed Bash command, executes an authored tool, feeds both results back to a
 deterministic authored model, and completes the public event stream.
 
