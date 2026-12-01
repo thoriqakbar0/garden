@@ -23,16 +23,16 @@ git diff --check
 ```
 
 `make test-official` uses Node 24+, `npm ci`, the checked-in lockfile, local
-`eve@0.27.6`, Eve's deterministic `mockModel`, and the pure-JavaScript
+`eve@1.6.0`, Eve's deterministic `mockModel`, and the pure-JavaScript
 `just-bash` sandbox. It runs both the host integration and a compiled
 `garden serve --runtime eve` subprocess. They assert authored tool discovery,
 exact sandboxed Bash and TypeScript outputs, tool-result feedback into the final
-model answer, `session.waiting`, and clean signal-driven shutdown.
+model answer, a completed v27 `turn.settled`, and clean signal-driven shutdown.
 
-## External differential targets
+## External v19 differential targets
 
-The shared black-box client can run against already-running official Eve
-conversation and cancellation fixtures:
+The native v19 black-box contract can run against already-running official
+Eve `0.27.6` conversation and cancellation fixtures:
 
 ```sh
 EVE_OFFICIAL_BASE_URL=http://127.0.0.1:3001 \

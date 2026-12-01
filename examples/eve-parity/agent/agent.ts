@@ -17,20 +17,23 @@ const model = mockModel({
       };
     }
 
-    const bashOutput = readBashOutput(bash.output);
+    if (bash.isError || typeof bash.output !== "string") {
+      throw new Error("Bash parity output was not successful.");
+    }
+    const stdout = bash.output.trimEnd();
     if (authored === undefined) {
       return {
         toolCalls: [{
           id: "garden-typescript",
           name: "typescript_echo",
-          input: { value: `GARDEN-1TO1:${bashOutput.stdout}` },
+          input: { value: `GARDEN-1TO1:${stdout}` },
         }],
       };
     }
 
     const authoredOutput = readAuthoredOutput(authored.output);
     return [
-      `bash=${bashOutput.stdout}`,
+      `bash=${stdout}`,
       `authored=${authoredOutput.marker}`,
       `value=${authoredOutput.value}`,
     ].join("; ");
@@ -38,13 +41,6 @@ const model = mockModel({
 });
 
 export default defineAgent({ model, modelContextWindowTokens: 32_000 });
-
-function readBashOutput(output: unknown): { exitCode: number; stdout: string } {
-  if (!isRecord(output) || output.exitCode !== 0 || typeof output.stdout !== "string") {
-    throw new Error("Bash parity output was not successful.");
-  }
-  return { exitCode: output.exitCode, stdout: output.stdout };
-}
 
 function readAuthoredOutput(output: unknown): { marker: string; value: string } {
   if (

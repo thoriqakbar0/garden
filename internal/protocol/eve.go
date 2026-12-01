@@ -18,7 +18,7 @@ const (
 	MessageStreamContentType = "application/x-ndjson; charset=utf-8"
 	// MessageStreamFormat is the value of StreamFormatHeader.
 	MessageStreamFormat = "ndjson"
-	// MessageStreamVersion matches the official Eve baseline in UPSTREAM.md.
+	// MessageStreamVersion identifies the native Eve 0.27.6 wire contract.
 	MessageStreamVersion = "19"
 )
 

@@ -181,7 +181,7 @@
       "kind": "card",
       "refersTo": "runtime-card-eve",
       "description": "Authoritative surface for behavior owned by Eve by Vercel.",
-      "html": "<article class=\"ds-mode-official\"><div class=\"ds-mode-topline\"><span>Original framework and runtime</span><code>eve@0.27.6</code></div><h3>Eve by Vercel.</h3><p>Garden may supervise the process, but Eve owns its behavior.</p><div class=\"ds-mode-command\"><code>garden serve --runtime eve</code></div></article>",
+      "html": "<article class=\"ds-mode-official\"><div class=\"ds-mode-topline\"><span>Original framework and runtime</span><code>eve@1.6.0</code></div><h3>Eve by Vercel.</h3><p>Garden may supervise the process, but Eve owns its behavior.</p><div class=\"ds-mode-command\"><code>garden serve --runtime eve</code></div></article>",
       "css": ".ds-mode-official{min-height:20rem;padding:2.6rem;color:var(--paper-bright);background:var(--forest);border-radius:var(--radius-lg);box-shadow:0 1.5rem 4rem oklch(0.22 0.07 148 / .2);font-family:var(--font-body),sans-serif}.ds-mode-topline{display:flex;justify-content:space-between;gap:1rem;margin-block-end:1rem;color:oklch(0.94 0.025 112 / .8);font:600 .67rem/1.4 var(--font-mono),monospace;letter-spacing:.08em;text-transform:uppercase}.ds-mode-official h3{max-width:13ch;margin:0 0 1.35rem;font:650 3rem/1.05 var(--font-display),sans-serif;letter-spacing:-.035em}.ds-mode-official p{color:oklch(0.94 0.025 112 / .84);line-height:1.6}.ds-mode-command{margin-block-start:2rem;padding:1rem 1.1rem;background:oklch(0.17 0.04 150 / .23);border-radius:var(--radius-sm);font:.76rem var(--font-mono),monospace}"
     },
     {

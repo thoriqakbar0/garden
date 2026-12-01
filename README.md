@@ -9,7 +9,7 @@
   </p>
   <p>
     <img alt="Go 1.25+" src="https://img.shields.io/badge/Go-1.25%2B-00ADD8?logo=go&logoColor=white">
-    <img alt="Compatibility baseline: Eve 0.27.6" src="https://img.shields.io/badge/Eve-0.27.6-000000">
+    <img alt="Compatibility baseline: Eve 1.6.0" src="https://img.shields.io/badge/Eve-1.6.0-000000">
     <img alt="Apache 2.0" src="https://img.shields.io/badge/License-Apache%202.0-2f6f3e">
   </p>
 </div>
@@ -33,7 +33,9 @@ on macOS and Linux and needs either a Codex login or credentials for OpenAI,
 Anthropic, Google, or an OpenAI-compatible endpoint.
 
 Supervising Eve additionally requires Node.js 24 or newer and a project-local
-installation of `eve@0.27.6`.
+installation of `eve@1.6.0`. Official mode serves Eve’s v27 HTTP event stream.
+Native mode serves the existing v19 stream. See [Eve compatibility](COMPATIBILITY.md)
+for the tested surface.
 
 ```sh
 git clone https://github.com/thoriqakbar0/garden.git
@@ -116,7 +118,7 @@ Choose the runtime that matches your project:
 
 | Mode | Choose it when | What runs |
 | --- | --- | --- |
-| Eve by Vercel | You need the complete authored framework, including TypeScript modules and sandboxing. | Garden validates and supervises project-local `eve@0.27.6`; Eve owns execution and protocol behavior. |
+| Eve by Vercel | You need the complete authored framework, including TypeScript modules and sandboxing. | Garden validates and supervises project-local `eve@1.6.0`; Eve owns execution and protocol behavior. |
 | Garden native | You need the supported Eve-compatible subset in one self-hosted Go process. | Garden owns sessions, streaming, model and native-tool turns, cancellation, and local recovery. |
 
 Read the complete [Eve compatibility matrix](COMPATIBILITY.md), the pinned
@@ -130,7 +132,7 @@ supported Eve version in your project:
 ```json
 {
   "dependencies": {
-    "eve": "0.27.6"
+    "eve": "1.6.0"
   }
 }
 ```

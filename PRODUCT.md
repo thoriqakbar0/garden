@@ -24,7 +24,7 @@ Garden is a self-hosted Go alternative rather than a hosted agent platform. It r
 
 ## Operating context
 
-Garden is installed from source with `make install`, used from a terminal, and pointed at an Eve-shaped project containing `agent/`. Garden requires Go 1.25+ plus Codex or credentials for a native OpenAI, Anthropic, Google, or OpenAI-compatible provider. Supervising Eve with `--runtime eve` instead requires Node 24 and project-local `eve@0.27.6`.
+Garden is installed from source with `make install`, used from a terminal, and pointed at an Eve-shaped project containing `agent/`. Garden requires Go 1.25+ plus Codex or credentials for a native OpenAI, Anthropic, Google, or OpenAI-compatible provider. Supervising Eve with `--runtime eve` instead requires Node 24 and project-local `eve@1.6.0`.
 
 ## Capabilities and constraints
 
