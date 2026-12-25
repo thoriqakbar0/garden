@@ -330,6 +330,7 @@ export function Home() {
           <p className="footer-attribution grid max-w-[29rem] text-center text-xs leading-[1.55] max-[48rem]:text-start">
             <span className="font-[650] text-paper-bright">Garden is an independent implementation of a supported Eve-compatible subset.</span>
             <span>Eve is the complete framework and runtime by Vercel.</span>
+            <span>Made by <a className="underline underline-offset-2" href="https://ta-0.com/">Thoriq Akbar</a></span>
           </p>
           <div className="flex justify-end gap-6 max-[48rem]:flex-wrap max-[48rem]:justify-start">
             <a className="inline-flex min-h-11 items-center gap-1.5 text-xs font-[650]" href={repositoryLinks.compatibility} target="_blank" rel="noreferrer">Compatibility <ExternalLinkCue /></a>
