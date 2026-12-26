@@ -242,6 +242,9 @@ intended external authorization.
 | `CODEX_HOME` | Codex state directory, default `~/.codex`. |
 | `GARDEN_AUTH_TOKEN` | Native mode only: required when `garden serve` binds beyond loopback; when set, also enforced on loopback. |
 
+The weather example names an Anthropic model. When you run it with the `openai`
+or `google` backend, set `GARDEN_MODEL` to a model that provider offers.
+
 The `codex` backend delegates each turn to `codex exec --json`. Garden selects
 it automatically when no backend is set and the Codex CLI is on `PATH`. Codex
 can inspect the project and use terminal tools.
