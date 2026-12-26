@@ -23,19 +23,20 @@ Garden is a self-hosted Go runtime for Eve-compatible agents.
 </p>
 
 The demo shows Garden discovering the included weather agent’s model, tool, and
-skill. [Run the Quickstart](#quickstart) to inspect the agent and complete your
-first turn.
+skill. [Run the Quickstart](#quickstart) to complete your first turn. It starts
+with an Eve example that needs no API key.
 
 ## Quickstart
 
-Building Garden from source requires Go 1.25 or newer. The native runtime runs
-on macOS and Linux and needs either a Codex login or credentials for OpenAI,
-Anthropic, Google, or an OpenAI-compatible endpoint.
+Garden runs on macOS and Linux. To build it, you need Git, Make, and Go 1.25 or
+newer. Each way of running an agent has its own requirements:
 
-Supervising Eve additionally requires Node.js 24 or newer and a project-local
-installation of `eve@1.6.0`. Official mode serves Eve’s v27 HTTP event stream.
-Native mode serves the existing v19 stream. See [Eve compatibility](COMPATIBILITY.md)
-for the tested surface.
+- **Eve through Garden** needs Node.js 24 or newer and npm. The included example
+  uses a scripted model, so it needs no API key or Docker.
+- **Garden native** needs a Codex login, or access to OpenAI, Anthropic, Google,
+  or an OpenAI-compatible endpoint. It does not need Node.js.
+
+### Build Garden
 
 ```sh
 git clone https://github.com/thoriqakbar0/garden.git
@@ -43,13 +44,59 @@ cd garden
 make build
 ```
 
-This creates `./garden`. Inspect the included Eve weather agent:
+This creates `./garden`. Run the remaining commands from this directory.
+
+### Run your first Eve agent
+
+Install the example’s pinned packages, including `eve@1.6.0`, then start Eve
+through Garden:
+
+```sh
+npm ci --prefix examples/eve-parity
+./garden serve --runtime eve --root examples/eve-parity
+```
+
+Wait for `[DEV] ready at http://127.0.0.1:3000/`. In a second terminal, start a
+session:
+
+```sh
+curl -X POST \
+  -H 'content-type: application/json' \
+  -d '{"message":"Hello"}' \
+  http://127.0.0.1:3000/eve/v1/session
+```
+
+The response contains a `sessionId` that starts with `wrun_`. Replace
+`wrun_<generated>` in this command with that value to read the session’s events:
+
+```sh
+curl -N "http://127.0.0.1:3000/eve/v1/session/wrun_<generated>/stream"
+```
+
+The setup works when the stream shows this reply, followed by a `turn.settled`
+event with `"outcome":"completed"`:
+
+```text
+bash=sandbox-terminal-1to1; authored=authored-typescript; value=GARDEN-1TO1:sandbox-terminal-1to1
+```
+
+The scripted model gives the same reply to every message. The reply shows that
+Eve ran a sandboxed Bash command and a TypeScript tool. The stream stays open, so
+press Ctrl+C in both terminals when you finish.
+
+Next, [run your own Eve project](#run-eve-through-garden).
+
+### Run the native weather agent
+
+Inspect the included weather agent. This step needs no credentials:
 
 ```sh
 ./garden info --root examples/eve-weather
 ```
 
-Run it with credentials created by the Codex CLI:
+The output lists the model, the `get_weather` tool, and the `get-weather` skill.
+
+If you use the Codex CLI, log in and run one turn with your Codex account:
 
 ```sh
 codex login
@@ -58,13 +105,22 @@ codex login
   --message "What is the weather in Jakarta?"
 ```
 
-A successful result has this shape; the model response varies:
+If `GARDEN_MODEL_BACKEND` is unset and `codex` is on `PATH`, Garden uses Codex
+automatically. For another provider, [configure a model backend](#model-configuration)
+before you run the turn. Garden exits with an error when it cannot find or use a
+native backend. It never substitutes a diagnostic echo.
+
+A successful result has this shape. The model response varies:
 
 ```json
-{"sessionId":"ses_<generated>","turnId":"turn_<generated>","message":"<model response>"}
+{"sessionId":"ses_<generated>","turnId":"turn_0","message":"<model response>"}
 ```
 
-Continue the same conversation with `--session`:
+Do not treat the answer as a forecast. With the OpenAI, Anthropic, and Google
+backends, `get_weather` returns fixed example data. The Codex backend does not
+call Garden’s `get_weather` tool.
+
+Continue the same conversation with the `sessionId` from the result:
 
 ```sh
 ./garden run \
@@ -72,6 +128,8 @@ Continue the same conversation with `--session`:
   --session "ses_<generated>" \
   --message "And tomorrow?"
 ```
+
+### Install the command
 
 To run `garden` from any directory, install it in your user `PATH`:
 
@@ -94,15 +152,9 @@ Set `BINDIR` to install somewhere else:
 make install BINDIR="$HOME/bin"
 ```
 
-If `GARDEN_MODEL_BACKEND` is unset and `codex` is on `PATH`, Garden uses Codex
-automatically. Otherwise, [configure a model backend](#model-configuration)
-before running `garden run` or native `garden serve`. Supervised Eve uses the
-Eve project’s provider configuration. Garden exits with an error when it cannot
-find or use a native backend; it never substitutes a diagnostic echo.
+### Next steps
 
-Choose what to do next:
-
-- [Run Eve through Garden](#run-eve-through-garden).
+- [Run your own Eve project through Garden](#run-eve-through-garden).
 - [Configure a model backend](#model-configuration).
 - [Serve the Eve-compatible HTTP API](#http-runtime).
 - [Adapt an Eve-shaped project for native mode](#supported-native-project-shape).
@@ -121,13 +173,17 @@ Choose the runtime that matches your project:
 | Eve by Vercel | You need the complete authored framework, including TypeScript modules and sandboxing. | Garden validates and supervises project-local `eve@1.6.0`; Eve owns execution and protocol behavior. |
 | Garden native | You need the supported Eve-compatible subset in one self-hosted Go process. | Garden owns sessions, streaming, model and native-tool turns, cancellation, and local recovery. |
 
+Eve by Vercel serves the v27 HTTP event stream. Garden native serves v19.
 Read the complete [Eve compatibility matrix](COMPATIBILITY.md), the pinned
 [upstream revision](UPSTREAM.md), and the supporting [test inventory](TESTING.md).
 
 ## Run Eve through Garden
 
-Use this mode to run Eve itself instead of Garden’s native Go subset. Pin the
-supported Eve version in your project:
+Use this mode to run Eve itself instead of Garden’s native Go subset. You need
+Node.js 24 or newer and an Eve project. To check your machine first, [run the
+included example](#run-your-first-eve-agent).
+
+Pin the supported Eve version in your project’s `package.json`:
 
 ```json
 {
@@ -137,33 +193,35 @@ supported Eve version in your project:
 }
 ```
 
-Then start it through Garden:
+Install the dependencies in that project, then start it through Garden:
 
 ```sh
+cd /path/to/eve-agent
 npm install
 /path/to/garden serve \
   --runtime eve \
-  --root /path/to/eve-agent \
+  --root . \
   --addr 127.0.0.1:3000
 ```
 
 Garden validates the package version and project-local executable, starts
 `eve dev --no-ui`, and supervises shutdown. It does not translate the agent or
 intercept the protocol. Eve owns compilation, model calls, durable sessions,
-routes, authorization, and sandbox selection. Eve receives the project
-environment so authored tools and connections can use it.
+routes, authorization, and sandbox selection. Eve uses the project’s own model
+provider configuration. It inherits the environment of the `garden` process, so
+authored tools and connections can read those variables.
 
-Verify this path without provider credentials or Docker by running
-`make test-official`. The test uses the checked-in
-[Eve parity example](examples/eve-parity) and its pinned lockfile.
+`make test-official` runs automated checks of this mode against the
+[Eve parity example](examples/eve-parity), without provider credentials or
+Docker.
 
 Eve’s built-in `bash`, `read_file`, `write_file`, `glob`, and `grep` tools run
 inside Eve’s per-session sandbox, not in Garden. Configure and secure the
 sandbox in the Eve project. Depending on the host, Eve may select Docker,
 microsandbox, or the pure-JavaScript `just-bash` fallback.
 
-`GARDEN_MODEL_BACKEND=codex` belongs to native mode and is not injected into the
-Eve process. Likewise, Garden’s native bearer wrapper does not wrap Eve routes.
+`GARDEN_MODEL_BACKEND` configures native mode only. It does not choose a model
+for Eve. Likewise, Garden’s native bearer wrapper does not wrap Eve routes.
 Keep Eve on loopback unless the project or a trusted reverse proxy provides the
 intended external authorization.
 
@@ -183,6 +241,11 @@ intended external authorization.
 | `GARDEN_CLOUDFLARE_GATEWAY_TOKEN` | Optional Cloudflare AI Gateway credential, sent only as `cf-aig-authorization`. |
 | `CODEX_HOME` | Codex state directory, default `~/.codex`. |
 | `GARDEN_AUTH_TOKEN` | Native mode only: required when `garden serve` binds beyond loopback; when set, also enforced on loopback. |
+
+The weather example names an Anthropic model. If you run it with the `openai`
+backend, including an OpenAI-compatible endpoint, set `GARDEN_MODEL` to a model
+that your endpoint serves. For the `google` backend, set it to a Gemini model.
+The `codex` backend ignores the example’s model.
 
 The `codex` backend delegates each turn to `codex exec --json`. Garden selects
 it automatically when no backend is set and the Codex CLI is on `PATH`. Codex
@@ -272,14 +335,15 @@ backend instead uses Codex’s sandboxed terminal runtime.
 
 ## HTTP runtime
 
-The commands below use Garden’s native HTTP runtime, which listens on loopback
-by default:
+The commands below use Garden’s native HTTP runtime, which needs a
+[model backend](#model-configuration). It listens on `127.0.0.1:3000` by default:
 
 ```sh
 ./garden serve --root examples/eve-weather
 ```
 
-Check the server’s health and view redacted application information:
+In a second terminal, check the server’s health and view redacted application
+information:
 
 ```sh
 curl http://127.0.0.1:3000/health
@@ -296,11 +360,12 @@ curl -i \
   http://127.0.0.1:3000/eve/v1/session
 ```
 
-The `202` response contains `sessionId` and `continuationToken`. Open the
-session’s live protocol-v19 stream:
+The `202` response contains `sessionId` and `continuationToken`. Use them to
+replace the placeholders in the commands below. Open the session’s live
+protocol-v19 stream:
 
 ```sh
-curl -N http://127.0.0.1:3000/eve/v1/session/ses_<id>/stream
+curl -N "http://127.0.0.1:3000/eve/v1/session/ses_<id>/stream"
 ```
 
 Continue the session by sending its continuation token:
@@ -310,17 +375,17 @@ curl \
   -X POST \
   -H 'content-type: application/json' \
   -d '{"message":"And tomorrow?","continuationToken":"eve:<opaque>"}' \
-  http://127.0.0.1:3000/eve/v1/session/ses_<id>
+  "http://127.0.0.1:3000/eve/v1/session/ses_<id>"
 ```
 
-Cancel an active turn:
+Cancel an active turn. The stream’s `turn.started` event contains its `turnId`:
 
 ```sh
 curl \
   -X POST \
   -H 'content-type: application/json' \
   -d '{"turnId":"turn_<id>"}' \
-  http://127.0.0.1:3000/eve/v1/session/ses_<id>/cancel
+  "http://127.0.0.1:3000/eve/v1/session/ses_<id>/cancel"
 ```
 
 Streams use `application/x-ndjson; charset=utf-8`, protocol version `19`, and
