@@ -245,7 +245,7 @@ intended external authorization.
 The weather example names an Anthropic model. If you run it with the `openai`
 backend, including an OpenAI-compatible endpoint, set `GARDEN_MODEL` to a model
 that your endpoint serves. For the `google` backend, set it to a Gemini model.
-The `codex` backend ignores the example’s model and uses its own default.
+The `codex` backend ignores the example’s model.
 
 The `codex` backend delegates each turn to `codex exec --json`. Garden selects
 it automatically when no backend is set and the Codex CLI is on `PATH`. Codex
