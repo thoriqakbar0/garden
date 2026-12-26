@@ -220,8 +220,8 @@ inside Eve’s per-session sandbox, not in Garden. Configure and secure the
 sandbox in the Eve project. Depending on the host, Eve may select Docker,
 microsandbox, or the pure-JavaScript `just-bash` fallback.
 
-`GARDEN_MODEL_BACKEND=codex` belongs to native mode and is not injected into the
-Eve process. Likewise, Garden’s native bearer wrapper does not wrap Eve routes.
+`GARDEN_MODEL_BACKEND` configures native mode only. It does not choose a model
+for Eve. Likewise, Garden’s native bearer wrapper does not wrap Eve routes.
 Keep Eve on loopback unless the project or a trusted reverse proxy provides the
 intended external authorization.
 
@@ -337,7 +337,8 @@ The commands below use Garden’s native HTTP runtime, which needs a
 ./garden serve --root examples/eve-weather
 ```
 
-In a second terminal, check the server’s health and view redacted application information:
+In a second terminal, check the server’s health and view redacted application
+information:
 
 ```sh
 curl http://127.0.0.1:3000/health
